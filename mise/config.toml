@@ -1,0 +1,40 @@
+# Global tools, linked to ~/.config/mise/config.toml. `mise use -g <tool>` edits this file.
+# Projects pin their own versions in mise.toml, .nvmrc, .ruby-version or .python-version.
+
+[tools]
+# Languages (Rust is managed by rustup; see install.sh)
+node = "lts"
+python = "latest"
+ruby = "latest"
+
+# JavaScript / Python package managers and linters
+pnpm = "latest"
+bun = "latest"
+uv = "latest"
+ruff = "latest"
+
+# CLI tools for you and for coding agents
+gh = "latest"
+ripgrep = "latest"
+fd = "latest"
+fzf = "latest"
+ast-grep = "latest"
+jq = "latest"
+yq = "latest"
+just = "latest"
+watchexec = "latest"
+direnv = "latest"
+shellcheck = "latest"
+shfmt = "latest"
+
+# Interactive niceties
+starship = "latest"
+zoxide = "latest"
+eza = "latest"
+bat = "latest"
+delta = "latest"
+lazygit = "latest"
+
+[settings]
+# Honor .nvmrc, .node-version, .ruby-version and .python-version in existing projects.
+idiomatic_version_file_enable_tools = ["node", "python", "ruby"]

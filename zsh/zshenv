@@ -1,0 +1,3 @@
+# Read by every zsh, interactive or not. Resolve the repo through this file's symlink.
+export DOTFILES="${${(%):-%x}:A:h:h}"
+emulate sh -c '. "$DOTFILES/shell/env.sh"'
