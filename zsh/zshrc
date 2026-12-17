@@ -1,0 +1,43 @@
+# Interactive zsh. PATH and env come from ~/.zshenv (shell/env.sh) so non-interactive
+# shells see the same tools; this file is only for the interactive experience.
+
+# --- history & options ----------------------------------------------------
+HISTFILE="${HISTFILE:-$HOME/.zsh_history}"
+HISTSIZE=100000
+SAVEHIST=100000
+setopt EXTENDED_HISTORY SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE \
+  HIST_REDUCE_BLANKS HIST_VERIFY
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT INTERACTIVE_COMMENTS GLOB_DOTS
+bindkey -e
+
+# --- completion -----------------------------------------------------------
+[[ -n $HOMEBREW_PREFIX ]] && fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+autoload -Uz compinit
+mkdir -p "$XDG_CACHE_HOME/zsh"
+compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+zstyle ':completion:*' menu select
+
+# --- tools (each is optional) ---------------------------------------------
+(( $+commands[mise] ))     && eval "$(mise activate zsh)"
+(( $+commands[direnv] ))   && eval "$(direnv hook zsh)"
+(( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
+(( $+commands[fzf] ))      && source <(fzf --zsh)
+
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+else
+  PROMPT='%F{blue}%~%f %(?.%F{green}.%F{red})%#%f '
+fi
+
+source "$DOTFILES/zsh/aliases.zsh"
+
+# Machine-specific additions. Not tracked.
+[[ -r $HOME/.zshrc.local ]] && source "$HOME/.zshrc.local"
+
+# --- plugins (syntax highlighting must load last) -------------------------
+for _plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  _file="$XDG_DATA_HOME/zsh/plugins/$_plugin/$_plugin.zsh"
+  [[ -r $_file ]] && source "$_file"
+done
+unset _plugin _file

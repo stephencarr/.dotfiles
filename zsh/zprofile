@@ -1,0 +1,3 @@
+# Login shells: on macOS /etc/zprofile runs path_helper after ~/.zshenv and reorders PATH,
+# so re-apply it here to keep mise and ~/.local/bin ahead of the system ruby and python.
+emulate sh -c '. "$DOTFILES/shell/env.sh"'

@@ -1,0 +1,69 @@
+# Shared git settings, linked to ~/.config/git/config.
+# Identity and machine-specific settings go in ~/.gitconfig, which git reads after this
+# file and which `git config --global` writes to.
+
+[init]
+  defaultBranch = main
+[core]
+  autocrlf = input
+[push]
+  default = current
+  autoSetupRemote = true
+[fetch]
+  prune = true
+[merge]
+  ff = only
+  log = true
+  conflictStyle = zdiff3
+[rebase]
+  autosquash = true
+  autoStash = true
+  updateRefs = true
+[rerere]
+  enabled = true
+[diff]
+  algorithm = histogram
+  colorMoved = default
+[branch]
+  sort = -committerdate
+[apply]
+  whitespace = fix
+
+[alias]
+  aa = add --all
+  ap = add --patch
+  a = add -p
+  st = status
+  co = checkout
+  sw = switch
+  br = branch
+  df = diff
+  g = grep -I
+  cia = commit --amend --no-edit
+  lf = log --pretty=format:'%Cred%h%Creset - %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+  lg = log -p
+  graph = log --graph --oneline --decorate --all
+  branches = for-each-ref --sort=-committerdate --format=\"%(color:blue)%(authordate:relative)\t%(color:red)%(authorname)\t%(color:white)%(color:bold)%(refname:short)\" refs/remotes
+  put = push -u origin HEAD
+  putf = push -u origin HEAD --force-with-lease
+  pp = !git pull && git put
+  ignore = update-index --assume-unchanged
+  unignore = update-index --no-assume-unchanged
+  ignored = !git ls-files -v | grep '^[[:lower:]]'
+  cleanup = "!git branch --merged | grep -vE '^\\*|^\\+|^[[:space:]]*(master|main|develop)$' | xargs -r -n 1 git branch -d"
+
+[color]
+  ui = auto
+[color "branch"]
+  current = yellow reverse
+  local = yellow
+  remote = green
+[color "diff"]
+  meta = yellow bold
+  frag = magenta bold
+  old = red bold
+  new = green bold
+[color "status"]
+  added = yellow
+  changed = green
+  untracked = cyan

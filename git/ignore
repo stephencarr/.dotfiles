@@ -1,0 +1,11 @@
+# Global gitignore, linked to ~/.config/git/ignore (git's default excludes file).
+.DS_Store
+*.swp
+*~
+.direnv/
+
+# Personal, machine-local agent and tool settings
+.claude/settings.local.json
+CLAUDE.local.md
+mise.local.toml
+.mise.local.toml
