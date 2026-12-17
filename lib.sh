@@ -32,6 +32,9 @@ err()  { printf '%sERR%s %s\n' "$_c_red" "$_c_off" "$*" >&2; }
 
 has() { command -v "$1" >/dev/null 2>&1; }
 
+# True only when a terminal can really be opened; /dev/tty exists even without one.
+have_tty() { (: </dev/tty) 2>/dev/null; }
+
 os() {
   case "$(uname -s)" in
     Darwin) echo macos ;;

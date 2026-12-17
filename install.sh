@@ -53,7 +53,7 @@ step_system() {
         info "Installing Homebrew (also installs Xcode Command Line Tools)"
         local installer
         installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-        if [ -r /dev/tty ]; then
+        if have_tty; then
           /bin/bash -c "$installer" </dev/tty
         else
           NONINTERACTIVE=1 /bin/bash -c "$installer"
@@ -155,7 +155,7 @@ step_shell() {
       warn "$zsh_path is not in /etc/shells; add it, then run: chsh -s $zsh_path"
     elif [ "$(id -u)" -eq 0 ]; then
       chsh -s "$zsh_path" "$(id -un)" && ok "login shell is now zsh"
-    elif [ -r /dev/tty ]; then
+    elif have_tty; then
       chsh -s "$zsh_path" </dev/tty && ok "login shell is now zsh"
     else
       warn "run 'chsh -s $zsh_path' to make zsh your login shell"
@@ -180,7 +180,7 @@ step_git() {
       user.email) var="${GIT_EMAIL:-}" prompt="Git email: " ;;
     esac
     value="$var"
-    if [ -z "$value" ] && [ -r /dev/tty ]; then
+    if [ -z "$value" ] && have_tty; then
       read -r -p "$prompt" value </dev/tty || true
     fi
     if [ -n "$value" ]; then
