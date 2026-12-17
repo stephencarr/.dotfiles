@@ -28,10 +28,10 @@ curl -fsSL https://raw.githubusercontent.com/stephencarr/.dotfiles/master/bootst
 | JS / Python | pnpm, bun, uv, ruff |
 | Agents | [Claude Code](https://claude.com/claude-code), plus personal instructions in `~/.claude/CLAUDE.md` describing this toolchain |
 | Agent-friendly CLIs | `gh`, `rg`, `fd`, `ast-grep`, `jq`, `yq`, `just`, `watchexec`, `shellcheck`, `shfmt` |
-| Shell | zsh with starship prompt, fzf, zoxide, direnv, autosuggestions, syntax highlighting |
-| Git | lazygit, delta, and modern defaults: `main`, zdiff3 conflicts, rerere, histogram diffs, auto-setup remotes |
-| Editor / terminal | vim (fzf, fugitive, gitgutter, polyglot, gruvbox), tmux (session restore, vi copy mode) |
-| macOS only | Homebrew, headers for native gems (openssl, libyaml, libpq), Ghostty, JetBrains Mono Nerd Font |
+| Shell | zsh with a built-in git-aware prompt, fzf, zoxide, direnv, autosuggestions, syntax highlighting |
+| Git | lazygit, and modern defaults: `main`, zdiff3 conflicts, rerere, histogram diffs, auto-setup remotes |
+| Editor / terminal | vim and tmux using built-in features only: no plugin managers, nothing extra to install |
+| macOS only | Homebrew, headers for native gems (openssl, libyaml, libpq), Ghostty |
 
 Agent-focused details:
 
@@ -104,7 +104,6 @@ gh auth login     # sign in to GitHub, then: gh auth setup-git
 | `tools` | Installs mise to `~/.local/bin`, then the tools in `mise/config.toml` into `~/.local/share/mise`. |
 | `rust` | Installs rustup and stable Rust into `~/.rustup` and `~/.cargo`. |
 | `claude` | Installs Claude Code to `~/.local/bin` (it updates itself after that). |
-| `editor` | Installs vim plugins into `~/.vim/plugged` and tmux plugins into `~/.tmux/plugins`. |
 | `ssh` | **Opt-in only.** Links `ssh/config` to `~/.ssh/config`. |
 
 Links created by `link`:
@@ -118,7 +117,6 @@ Links created by `link`:
 | `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Your instructions for Claude Code in every project |
 | `tmux/tmux.conf` | `~/.tmux.conf` | tmux |
 | `vim/vimrc` | `~/.vimrc` | vim |
-| `starship/starship.toml` | `~/.config/starship.toml` | Prompt |
 
 Because these are symlinks, editing `~/.zshrc` edits the repo. Commit the change, or move
 machine-specific bits to a local file (see [Customizing](#customizing)).
@@ -126,7 +124,7 @@ machine-specific bits to a local file (see [Customizing](#customizing)).
 ## Daily use
 
 **Shell aliases:** `c` (claude), `g` (git), `lg` (lazygit), `pn` (pnpm), `be` (bundle exec),
-`ll` / `la` / `lt` (eza listings), `mkcd <dir>`. Also `z <partial-name>` to jump to directories
+`ll` / `la` (long listings), `mkcd <dir>`. Also `z <partial-name>` to jump to directories
 (zoxide), `Ctrl-r` for fuzzy history and `Ctrl-t` for fuzzy file search (fzf).
 
 **Git aliases:** `st`, `co`, `sw`, `br`, `df`, `aa`, `ap`, `cia` (amend without editing),
@@ -134,11 +132,11 @@ machine-specific bits to a local file (see [Customizing](#customizing)).
 `--force-with-lease`), `cleanup` (delete merged branches except main, master and develop).
 
 **tmux** (prefix `Ctrl-s`): `v` vertical split, `s` horizontal split, `c` new window (all open
-in the current directory), `S` choose session, `r` reload config, `I` install plugins. Sessions
-are saved and restored automatically.
+in the current directory), `S` choose session, `r` reload config. Vi keys in copy mode; copied
+text goes to the system clipboard in terminals that support it.
 
-**vim:** `Ctrl-p` files, `Ctrl-b` buffers, `Ctrl-f` ripgrep search, `<leader>c` commands,
-`:Git` for fugitive.
+**vim:** `Ctrl-p` find a file (Tab completes), `Ctrl-b` switch buffer, `Ctrl-f` search the
+project with ripgrep (results open in the quickfix list).
 
 **Starting projects:**
 
@@ -207,8 +205,9 @@ project, `mise ls` shows which version applies and why.
 (`prefix r`) or restart tmux; the config enables extended keys. Your terminal must send them
 too; running `/terminal-setup` inside Claude Code configures supported terminals.
 
-**Strange characters in the prompt or `ll`.** Set your terminal font to a Nerd Font (the
-Brewfile installs JetBrains Mono Nerd Font).
+**Coming from the older version of these dotfiles.** Re-running `./install.sh` removes stale
+links (such as `~/.config/starship.toml`). Leftover plugin folders `~/.vim/plugged` and
+`~/.tmux/plugins` are no longer used and can be deleted.
 
 ## Working on this repo
 

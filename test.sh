@@ -33,6 +33,8 @@ git config -f git/config --list >/dev/null && pass "git/config parses"
 # --- install into the fake HOME ---------------------------------------------
 # Simulate a machine with the old repo layout and an existing config file.
 ln -s "$REPO/.vim" "$H/.vim"
+mkdir -p "$H/.config"
+ln -s "$REPO/starship/starship.toml" "$H/.config/starship.toml"
 echo "pre-existing" >"$H/.zshrc"
 
 run_install() {
@@ -49,8 +51,10 @@ for entry in "${LINKS[@]}"; do
 done
 pass "all ${#LINKS[@]} links point into the repo"
 
-[ ! -e "$H/.vim" ] && [ ! -L "$H/.vim" ] || fail "old ~/.vim link was not removed"
-pass "old-layout links removed"
+for old in .vim .config/starship.toml; do
+  [ ! -L "$H/$old" ] || fail "stale link ~/$old was not removed"
+done
+pass "stale links into the repo removed"
 
 grep -rqx "pre-existing" "$H/.dotfiles_backup" || fail "existing ~/.zshrc was not backed up"
 pass "existing files backed up"
@@ -92,7 +96,6 @@ if has tmux; then
   pass "tmux config loads"
 fi
 if has vim; then
-  # vim-plug download may fail offline; the vimrc must still load without errors.
   env -i HOME="$H" PATH="$PATH" timeout 60 vim -E -s -u "$H/.vimrc" \
     +"redir! > $T/vim.log" +messages +"redir END" +qall </dev/null || true
   ! grep -q 'Error detected' "$T/vim.log" || { cat "$T/vim.log"; fail "vimrc has errors"; }

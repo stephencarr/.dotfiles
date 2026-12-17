@@ -6,7 +6,7 @@ set -uo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-ALL_STEPS=(system link shell git tools rust claude editor)
+ALL_STEPS=(system link shell git tools rust claude)
 OPTIONAL_STEPS=(ssh)
 
 usage() {
@@ -21,7 +21,6 @@ Steps (default: all of them, in this order):
   tools    mise + everything in mise/config.toml (node, python, ruby, CLIs)
   rust     rustup with stable, clippy, rustfmt, rust-analyzer
   claude   Claude Code CLI
-  editor   vim-plug plugins and tmux plugins
 
 Opt-in steps (never run by default):
   ssh      Symlink ssh/config to ~/.ssh/config
@@ -94,10 +93,10 @@ step_link() {
   local backup_dir
   backup_dir="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
 
-  # Links left over from the old flat layout of this repo.
+  # Broken links into this repo, left behind when a config file is removed or moved.
   local old
-  for old in .vim .gitconfig .gitignore; do
-    if [ -L "$HOME/$old" ] && [[ "$(readlink "$HOME/$old")" == "$DOTFILES"/* ]]; then
+  for old in .vim .gitconfig .gitignore .config/starship.toml; do
+    if [ -L "$HOME/$old" ] && [ ! -e "$HOME/$old" ] && [[ "$(readlink "$HOME/$old")" == "$DOTFILES"/* ]]; then
       rm "$HOME/$old"
       ok "removed old link ~/$old"
     fi
@@ -236,24 +235,6 @@ step_claude() {
   fi
   info "Installing Claude Code"
   curl -fsSL https://claude.ai/install.sh | bash
-}
-
-# --- editor ---------------------------------------------------------------
-
-step_editor() {
-  if has vim; then
-    vim -E -s -u "$HOME/.vimrc" +PlugInstall +qall </dev/null || warn "vim plugin install reported errors"
-    ok "vim plugins"
-  fi
-
-  local tpm="$HOME/.tmux/plugins/tpm"
-  if [ ! -d "$tpm" ]; then
-    git clone -q --depth 1 https://github.com/tmux-plugins/tpm "$tpm"
-  fi
-  if has tmux; then
-    "$tpm/bin/install_plugins" >/dev/null || warn "tmux plugin install reported errors"
-    ok "tmux plugins"
-  fi
 }
 
 # --- ssh (opt-in) ---------------------------------------------------------

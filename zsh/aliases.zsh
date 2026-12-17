@@ -1,14 +1,8 @@
 # Short names for interactive use. Standard commands (ls, cat, grep, find) keep their
 # usual behavior so pasted commands, scripts, and agents get the output they expect.
 
-if (( $+commands[eza] )); then
-  alias ll='eza -l --group-directories-first --git'
-  alias la='eza -la --group-directories-first --git'
-  alias lt='eza --tree --level=2 --group-directories-first'
-else
-  alias ll='ls -lh'
-  alias la='ls -lAh'
-fi
+alias ll='ls -lh'
+alias la='ls -lAh'
 
 alias g='git'
 alias lg='lazygit'

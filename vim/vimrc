@@ -1,71 +1,48 @@
+" Plugin-free vim config: built-in features only, so there is nothing to install or update.
 set nocompatible
 set encoding=utf-8
 scriptencoding utf-8
-
-" --- plugins ---------------------------------------------------------------
-" vim-plug installs itself on first launch.
-let s:plug = expand('~/.vim/autoload/plug.vim')
-if empty(glob(s:plug))
-  silent execute '!curl -fsLo ' . s:plug . ' --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
-endif
-
-if !empty(glob(s:plug))
-call plug#begin('~/.vim/plugged')
-Plug 'tpope/vim-sensible'
-Plug 'tpope/vim-fugitive'
-Plug 'tpope/vim-surround'
-Plug 'tpope/vim-commentary'
-Plug 'tpope/vim-repeat'
-Plug 'junegunn/fzf'            " binary comes from mise; this provides the vim glue
-Plug 'junegunn/fzf.vim'
-Plug 'airblade/vim-gitgutter'
-Plug 'itchyny/lightline.vim'
-Plug 'sheerun/vim-polyglot'
-Plug 'jiangmiao/auto-pairs'
-Plug 'morhetz/gruvbox'
-call plug#end()
-endif
+filetype plugin indent on
+syntax on
 
 " --- display ---------------------------------------------------------------
 if has('termguicolors')
   set termguicolors
 endif
 set background=dark
-silent! colorscheme gruvbox
+silent! colorscheme habamax
 
 set number relativenumber
 set listchars=trail:.,tab:>-,eol:¬
 set scrolloff=5
 set laststatus=2
-set noshowmode                        " lightline shows the mode
-set showcmd
+set ruler showcmd showmode
 set colorcolumn=110
 set textwidth=110
 set noerrorbells visualbell t_vb=
-set signcolumn=yes
-set updatetime=300
-
-let g:lightline = {
-      \ 'colorscheme': 'wombat',
-      \ 'active': {
-      \   'left': [ [ 'mode', 'paste' ], [ 'gitbranch', 'readonly', 'filename', 'modified' ] ]
-      \ },
-      \ 'component_function': { 'gitbranch': 'FugitiveHead' },
-      \ }
+set signcolumn=auto
 
 " --- editing ---------------------------------------------------------------
 set hidden
 set autoread
 set noswapfile
 set history=10000
+set backspace=indent,eol,start
 set spelllang=en_us
 set iskeyword+=-
 set expandtab shiftwidth=2 tabstop=2 softtabstop=2 autoindent smarttab
-set wildmenu wildmode=list:longest
+set hlsearch incsearch ignorecase smartcase
+set wildmenu wildmode=longest:full,full wildoptions=pum
 set wildignore+=*/tmp/*,*/node_modules/*,*/.git/*,*/dist/*,*/build/*,*/target/*,vendor/bundle/*
 set wildignore+=*.so,*.swp,*.zip,*.png,*.jpg,*.jpeg,*.gif,*.pyc,*/__pycache__/*
 
-set hlsearch incsearch ignorecase smartcase
+" Find files anywhere under the working directory with :find (Ctrl-p below).
+set path=.,**
+
+" :grep uses ripgrep when it's installed.
+if executable('rg')
+  set grepprg=rg\ --vimgrep\ --smart-case grepformat=%f:%l:%c:%m
+endif
 
 " Persistent undo
 let s:undodir = expand('~/.vim/undo')
@@ -79,10 +56,11 @@ augroup dotfiles
   autocmd!
   autocmd FileType gitcommit setlocal spell
   autocmd FileType python,rust setlocal shiftwidth=4 tabstop=4 softtabstop=4
+  " Open the quickfix list after :grep
+  autocmd QuickFixCmdPost grep cwindow
 augroup END
 
 " --- keys ------------------------------------------------------------------
-nnoremap <C-p> :Files<CR>
-nnoremap <C-b> :Buffers<CR>
-nnoremap <C-f> :Rg<CR>
-nnoremap <leader>c :Commands<CR>
+nnoremap <C-p> :find<Space>
+nnoremap <C-b> :buffer<Space>
+nnoremap <C-f> :silent grep!<Space>
