@@ -23,7 +23,6 @@ bootstrap.sh ──> install.sh ──sources──> lib.sh (LINKS map, logging,
                      ├─ step_tools    mise, then `mise install` from mise/config.toml
                      ├─ step_rust     rustup + components
                      ├─ step_claude   Claude Code native installer
-                     ├─ step_editor   vim-plug and tmux plugins
                      └─ step_ssh      opt-in only
 uninstall.sh ──sources──> lib.sh (removes LINKS and the shell hook line)
 ```
@@ -72,8 +71,14 @@ Git uses two layers: `git/config` is linked to `~/.config/git/config` (shared se
    - Linux system packages go in `step_system`, for apt, dnf **and** pacman.
 9. **Never run `install.sh` against the real `$HOME` to test.** Use `./test.sh`, or
    `HOME=$(mktemp -d) ./install.sh <steps>`.
-10. **Keep docs in sync:** a new step, link or tool means updating the README tables and, if it
-   changes how things fit together, this file.
+10. **Prefer built-ins over add-ons.** The user removed starship, eza, bat, Nerd Fonts, vim-plug
+    and tmux's TPM as antiquated clutter. Don't reintroduce prompt frameworks, plugin managers,
+    themes or cosmetic replacements for standard tools. Before adding any tool, make sure it does
+    real work for development or for agents, and ask the user if in doubt.
+11. **Keep docs in sync:** a new step, link or tool means updating the README tables and, if it
+    changes how things fit together, this file.
+12. **When removing or moving a linked file,** add its old `$HOME` path to the stale-link list in
+    `step_link`, so re-running the installer cleans up the broken link.
 
 ## Common changes
 
@@ -103,7 +108,7 @@ in `zsh -c`, `sh` and interactive zsh, the tmux and vim configs, and `uninstall.
 non-zero on the first failure. Run it before every commit.
 
 Not covered, because it needs network access or another OS: the `system`, `shell` (plugin
-clones), `tools`, `rust`, `claude` and `editor` steps, and anything macOS-specific. When you
+clones), `tools`, `rust` and `claude` steps, and anything macOS-specific. When you
 change one of those, run that step in a throwaway HOME where the network allows, for example:
 
 ```sh
@@ -117,6 +122,6 @@ Then say plainly in your summary what was and wasn't exercised.
 - Linux support covers Debian/Ubuntu (apt), Fedora (dnf) and Arch (pacman). Other distros skip
   system packages with a warning.
 - `bootstrap.sh` clones the `master` branch, the repo's default.
-- `ssh/config` holds hosts from an old job and uses the macOS-only `UseKeychain` option. It is
-  opt-in (`./install.sh ssh`) and its contents are untouched. `ssh/install-ssh-config.sh` is a
-  legacy helper that predates `install.sh`.
+- `ssh/config` has only a generic `Host *` block, which uses the macOS-only `UseKeychain`
+  option. It is opt-in (`./install.sh ssh`). Never add real hostnames or IPs to it: the repo is
+  public.

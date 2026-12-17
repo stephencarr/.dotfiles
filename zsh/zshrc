@@ -24,11 +24,14 @@ zstyle ':completion:*' menu select
 (( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
 (( $+commands[fzf] ))      && source <(fzf --zsh)
 
-if (( $+commands[starship] )); then
-  eval "$(starship init zsh)"
-else
-  PROMPT='%F{blue}%~%f %(?.%F{green}.%F{red})%#%f '
-fi
+# --- prompt: directory, git branch, red % after a failed command ----------
+autoload -Uz vcs_info add-zsh-hook
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' formats ' %F{magenta}%b%f'
+zstyle ':vcs_info:git:*' actionformats ' %F{magenta}%b%f %F{yellow}(%a)%f'
+add-zsh-hook precmd vcs_info
+setopt PROMPT_SUBST
+PROMPT='%F{blue}%~%f${vcs_info_msg_0_} %(?.%F{green}.%F{red})%#%f '
 
 source "$DOTFILES/zsh/aliases.zsh"
 

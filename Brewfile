@@ -15,7 +15,6 @@ brew "libpq"
 brew "pkgconf"
 
 cask "ghostty"
-cask "font-jetbrains-mono-nerd-font"
 
 # Uncomment what you want on this machine:
 # cask "visual-studio-code"

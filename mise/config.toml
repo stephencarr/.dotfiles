@@ -27,12 +27,8 @@ direnv = "latest"
 shellcheck = "latest"
 shfmt = "latest"
 
-# Interactive niceties
-starship = "latest"
+# Interactive
 zoxide = "latest"
-eza = "latest"
-bat = "latest"
-delta = "latest"
 lazygit = "latest"
 
 [settings]

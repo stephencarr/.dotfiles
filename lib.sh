@@ -12,7 +12,6 @@ LINKS=(
   "git/ignore:.config/git/ignore"
   "tmux/tmux.conf:.tmux.conf"
   "vim/vimrc:.vimrc"
-  "starship/starship.toml:.config/starship.toml"
   "mise/config.toml:.config/mise/config.toml"
   "claude/CLAUDE.md:.claude/CLAUDE.md"
 )
